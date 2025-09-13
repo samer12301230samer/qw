@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة X-O مع العقوبات العشوائية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #f9d71c;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            font-size: 1.8rem;
+        }
+        
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-size: 1rem;
+            color: #f9d71c;
+        }
+        
+        .form-group input {
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 0 2px #f9d71c;
+        }
+        
+        .login-btn {
+            background-color: #f9d71c;
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .login-btn:hover {
+            background-color: #fff;
+            transform: translateY(-3px);
+        }
+        
+        .online-friends {
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .online-friends h2 {
+            color: #f9d71c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .friends-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .friend-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .friend-item:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .friend-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .friend-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .friend-name {
+            font-weight: bold;
+        }
+        
+        .friend-status {
+            font-size: 0.8rem;
+            color: #4caf50;
+        }
+        
+        .friend-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .invite-btn {
+            background-color: #2196f3;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .invite-btn:hover {
+            background-color: #0d8aee;
+        }
+        
+        .invitations {
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .invitations h2 {
+            color: #f9d71c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .invitation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .invitation-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .invitation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .invitation-message {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .invitation-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .accept-btn {
+            background-color: #4caf50;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .accept-btn:hover {
+            background-color: #388e3c;
+        }
+        
+        .decline-btn {
+            background-color: #f44336;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .decline-btn:hover {
+            background-color: #d32f2f;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        .notification.success {
+            background-color: rgba(76, 175, 80, 0.9);
+        }
+        
+        .notification.error {
+            background-color: rgba(244, 67, 54, 0.9);
+        }
+        
+        .notification.info {
+            background-color: rgba(33, 150, 243, 0.9);
+        }
+        
+        .clear-users-btn {
+            background-color: rgba(244, 67, 54, 0.7);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+        
+        .clear-users-btn:hover {
+            background-color: rgba(244, 67, 54, 0.9);
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 50px;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #f9d71c;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .waiting-room {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .waiting-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #f9d71c;
+        }
+        
+        .waiting-message {
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        
+        .cancel-btn {
+            background-color: rgba(244, 67, 54, 0.7);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .cancel-btn:hover {
+            background-color: rgba(244, 67, 54, 0.9);
+        }
+        
+        /* Game Page Styles */
+        .game-page {
+            display: none;
+            width: 100%;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .player-info {
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .current-player {
+            font-weight: bold;
+            color: #4caf50;
+            font-size: 1.1rem;
+            margin: 5px 0;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            font-size: 2rem;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .cell:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .cell.x {
+            color: #4caf50;
+        }
+        
+        .cell.o {
+            color: #2196f3;
+        }
+        
+        .cell.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .cell.active-turn {
+            box-shadow: 0 0 15px rgba(249, 215, 28, 0.7);
+            animation: pulse-glow 1.5s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 5px rgba(249, 215, 28, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(249, 215, 28, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(249, 215, 28, 0.5); }
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background-color: #f9d71c;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        button:hover {
+            background-color: #fff;
+            transform: translateY(-3px);
+        }
+        
+        .punishment-section {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .punishment-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #f9d71c;
+        }
+        
+        .punishment-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .loser-name {
+            font-weight: bold;
+            color: #ff5252;
+            font-size: 1.2rem;
+        }
+        
+        footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .first-move-message {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1rem;
+            color: #f9d71c;
+        }
+        
+        .sound-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .sound-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .sound-btn.active {
+            background-color: #4caf50;
+        }
+        
+        .logout-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: auto;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .connection-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-left: 5px;
+        }
+        
+        .connection-indicator.connected {
+            background-color: #4caf50;
+            box-shadow: 0 0 5px #4caf50;
+        }
+        
+        .connection-indicator.disconnected {
+            background-color: #f44336;
+            box-shadow: 0 0 5px #f44336;
+        }
+        
+        .opponent-status {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .turn-indicator {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f9d71c;
+            padding: 10px;
+            border-radius: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        .move-indicator {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: rgba(249, 215, 28, 0.8);
+            animation: pulse-move 1s infinite;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        @keyframes pulse-move {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+        
+        .real-time-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            color: #4caf50;
+        }
+        
+        .real-time-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #4caf50;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        /* Celebration Styles */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.7;
+            animation: float 10s linear infinite;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0.7;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f9d71c;
+            animation: confetti-fall 3s linear infinite;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .winner-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #f9d71c;
+            padding: 20px 40px;
+            border-radius: 20px;
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            z-index: 101;
+            display: none;
+            box-shadow: 0 0 30px rgba(249, 215, 28, 0.5);
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.05);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .cell {
+                font-size: 1.8rem;
+            }
+            
+            button {
+                padding: 8px 15px;
+                font-size: 0.8rem;
+            }
+            
+            .punishment-text {
+                font-size: 0.9rem;
+            }
+            
+            .winner-message {
+                font-size: 1.5rem;
+                padding: 15px 30px;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .container {
+                max-width: 600px;
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cell {
+                font-size: 2.5rem;
+            }
+            
+            button {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+    
+    <!-- Login Page -->
+    <div id="login-page" class="container login-container">
+        <h1>لعبة X-O مع العقوبات العشوائية</h1>
+        
+        <div class="login-form">
+            <div class="form-group">
+                <label for="user-name">اسمك</label>
+                <input type="text" id="user-name" placeholder="أدخل اسمك">
+            </div>
+            
+            <button id="login-btn" class="login-btn">دخول</button>
+        </div>
+        
+        <div id="online-section" class="online-friends" style="display: none;">
+            <h2>الأصدقاء المتصلون</h2>
+            <div id="loading-indicator" class="loading" style="display: none;">
+                <div class="spinner"></div>
+            </div>
+            <div id="friends-list" class="friends-list"></div>
+            <button id="clear-users-btn" class="clear-users-btn">مسح جميع المستخدمين</button>
+        </div>
+        
+        <div id="invitations-section" class="invitations" style="display: none;">
+            <h2>الدعوات المستلمة</h2>
+            <div id="invitation-list" class="invitation-list"></div>
+        </div>
+    </div>
+    
+    <!-- Waiting Room -->
+    <div id="waiting-room" class="container waiting-room" style="display: none;">
+        <h2 class="waiting-title">في انتظار اللاعب الآخر...</h2>
+        <p class="waiting-message" id="waiting-message">تم إرسال الدعوة، في انتظار قبول اللاعب الآخر</p>
+        <button id="cancel-waiting" class="cancel-btn">إلغاء</button>
+    </div>
+    
+    <!-- Game Page -->
+    <div id="game-page" class="container game-page">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h1 style="margin-bottom: 0;">لعبة X-O</h1>
+            <button id="logout-btn" class="logout-btn">تسجيل الخروج</button>
+        </div>
+        
+        <div class="connection-status">
+            <span>حالة الاتصال:</span>
+            <div id="connection-indicator" class="connection-indicator disconnected"></div>
+            <span id="connection-text">غير متصل</span>
+        </div>
+        
+        <div class="real-time-indicator">
+            <span>لعبة أونلاين في الوقت الفعلي</span>
+            <div class="real-time-dot"></div>
+        </div>
+        
+        <div class="opponent-status" id="opponent-status">في انتظار الخصم...</div>
+        
+        <div class="turn-indicator" id="turn-indicator" style="display: none;">
+            دورك الآن!
+        </div>
+        
+        <div class="sound-controls">
+            <button id="toggle-sound" class="sound-btn active">🔊 صوت النقر</button>
+            <button id="toggle-voice" class="sound-btn active">🔊 صوت البوت</button>
+        </div>
+        
+        <div class="game-info">
+            <div class="player-info">
+                <div>اللاعب 1</div>
+                <div id="player1-name-display"></div>
+                <div id="player1-symbol">?</div>
+            </div>
+            <div class="current-player" id="current-turn">انقر على أي مربع لبدء اللعبة</div>
+            <div class="player-info">
+                <div>اللاعب 2</div>
+                <div id="player2-name-display"></div>
+                <div id="player2-symbol">?</div>
+            </div>
+        </div>
+        
+        <div class="first-move-message" id="first-move-message">
+            سيتم تحديد رمزك (X أو O) بشكل عشوائي عند الضغط على المربع الأول
+        </div>
+        
+        <div class="game-board" id="game-board">
+            <button class="cell" data-index="0"></button>
+            <button class="cell" data-index="1"></button>
+            <button class="cell" data-index="2"></button>
+            <button class="cell" data-index="3"></button>
+            <button class="cell" data-index="4"></button>
+            <button class="cell" data-index="5"></button>
+            <button class="cell" data-index="6"></button>
+            <button class="cell" data-index="7"></button>
+            <button class="cell" data-index="8"></button>
+        </div>
+        
+        <div class="controls">
+            <button id="reset-btn">إعادة اللعبة</button>
+            <button id="change-names-btn">تغيير الأسماء</button>
+        </div>
+        
+        <div class="punishment-section" id="punishment-section">
+            <div class="punishment-title">عقوبة الخاسر</div>
+            <div class="punishment-text" id="punishment-text"></div>
+            <div>الخاسر: <span class="loser-name" id="loser-name"></span></div>
+        </div>
+    </div>
+    
+    <!-- Celebration Elements -->
+    <div id="celebration" class="celebration"></div>
+    <div id="winner-message" class="winner-message"></div>
+    
+    <footer>
+        <p>تم تطويره بواسطة بوت العقوبات العشوائية</p>
+    </footer>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    
+    <script>
+        // Initialize Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBAg1lDi1bJJ2XOw5AESXWAWEZMqD9fs1Y",
+            authDomain: "sam1-325fc.firebaseapp.com",
+            databaseURL: "https://sam1-325fc-default-rtdb.firebaseio.com",
+            projectId: "sam1-325fc",
+            storageBucket: "sam1-325fc.firebasestorage.app",
+            messagingSenderId: "1028507001776",
+            appId: "1:1028507001776:web:7b758b6753497b6bdeac75",
+            measurementId: "G-RT2BTPY1ZS"
+        };
+        
+        const app = firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        
+        // Game variables
+        let currentPlayer = '';
+        let player1Symbol = '';
+        let player2Symbol = '';
+        let gameBoard = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+        let firstMoveMade = false;
+        let player1Name = '';
+        let player2Name = '';
+        let soundEnabled = true;
+        let voiceEnabled = true;
+        let celebrationTimeout;
+        let isMyTurn = false;
+        let isOnlineGame = false;
+        let opponentConnected = false;
+        
+        // User management variables
+        let currentUser = '';
+        let onlineUsers = [];
+        let invitations = [];
+        let currentUserRef;
+        let usersRef;
+        let invitationsRef;
+        let gameRoomsRef;
+        let currentGameRoomRef;
+        let currentGameRoomId = '';
+        let myPlayerNumber = 0; // 1 for player1, 2 for player2
+        let gameRoomListener = null;
+        let lastUpdateTime = 0;
+        
+        // Audio context for sound effects
+        let audioContext;
+        
+        // Punishments array
+        const punishments = [
+            "رن على أمك احكيلها بحبك كثير يما وسامحيني على أي عصبية عصبتها قبلك",
+            "رن على أخوك احكيله اسمع وافصل الخط",
+            "قوم مشط شعرك وارجع فوراً",
+            "اضرب حالك كف قوي قوي",
+            "اضرب حالك كف وسط",
+            "رن على خالك احكيله بحبك خال يلا سلامات",
+            "قل بصوت عالي: أنا الخاسر في هذه اللعبة",
+            "اقفز 10 قفزات وأنت تبتسم",
+            "اذهب واغسل وجهك بالماء البارد",
+            "اضغط على بطنك وقل: آآآآآه",
+            "قل بصوت عالي: أنا الضعيف في هذه اللعبة",
+            "اذهب واشرب كوب ماء دافئ",
+            "قم بعمل 10 ضغطات بطن",
+            "قل بصوت عالي: سامحوني على إزعاجي",
+            "اذهب واغسل يديك بالصابون ثلاث مرات"
+        ];
+        
+        // DOM elements for login page
+        const loginPage = document.getElementById('login-page');
+        const gamePage = document.getElementById('game-page');
+        const waitingRoom = document.getElementById('waiting-room');
+        const userNameInput = document.getElementById('user-name');
+        const loginBtn = document.getElementById('login-btn');
+        const onlineSection = document.getElementById('online-section');
+        const friendsList = document.getElementById('friends-list');
+        const invitationsSection = document.getElementById('invitations-section');
+        const invitationList = document.getElementById('invitation-list');
+        const notification = document.getElementById('notification');
+        const clearUsersBtn = document.getElementById('clear-users-btn');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const waitingMessage = document.getElementById('waiting-message');
+        const cancelWaitingBtn = document.getElementById('cancel-waiting');
+        
+        // DOM elements for game page
+        const cells = document.querySelectorAll('.cell');
+        const currentTurnElement = document.getElementById('current-turn');
+        const resetButton = document.getElementById('reset-btn');
+        const changeNamesButton = document.getElementById('change-names-btn');
+        const punishmentSection = document.getElementById('punishment-section');
+        const punishmentText = document.getElementById('punishment-text');
+        const loserNameElement = document.getElementById('loser-name');
+        const player1SymbolElement = document.getElementById('player1-symbol');
+        const player2SymbolElement = document.getElementById('player2-symbol');
+        const player1NameDisplay = document.getElementById('player1-name-display');
+        const player2NameDisplay = document.getElementById('player2-name-display');
+        const firstMoveMessage = document.getElementById('first-move-message');
+        const toggleSoundBtn = document.getElementById('toggle-sound');
+        const toggleVoiceBtn = document.getElementById('toggle-voice');
+        const logoutBtn = document.getElementById('logout-btn');
+        const connectionIndicator = document.getElementById('connection-indicator');
+        const connectionText = document.getElementById('connection-text');
+        const opponentStatus = document.getElementById('opponent-status');
+        const turnIndicator = document.getElementById('turn-indicator');
+        
+        // Celebration elements
+        const celebration = document.getElementById('celebration');
+        const winnerMessage = document.getElementById('winner-message');
+        
+        // Winning combinations
+        const winningCombinations = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+            [0, 4, 8], [2, 4, 6]             // diagonals
+        ];
+        
+        // Initialize audio context
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+        }
+        
+        // Play sound effect
+        function playSound(frequency, duration, type = 'sine') {
+            if (!soundEnabled) return;
+            
+            initAudioContext();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = type;
+            oscillator.frequency.value = frequency;
+            gainNode.gain.value = 0.2;
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration / 1000);
+        }
+        
+        // Play celebration sound
+        function playCelebrationSound() {
+            if (!soundEnabled) return;
+            
+            initAudioContext();
+            
+            // Play a series of notes for celebration
+            const notes = [
+                { frequency: 523.25, duration: 200 }, // C5
+                { frequency: 659.25, duration: 200 }, // E5
+                { frequency: 783.99, duration: 200 }, // G5
+                { frequency: 1046.50, duration: 400 } // C6
+            ];
+            
+            notes.forEach((note, index) => {
+                setTimeout(() => {
+                    playSound(note.frequency, note.duration, 'triangle');
+                }, index * 200);
+            });
+            
+            // Play a final chord
+            setTimeout(() => {
+                playSound(523.25, 1000, 'sine'); // C5
+                playSound(659.25, 1000, 'sine'); // E5
+                playSound(783.99, 1000, 'sine'); // G5
+            }, 800);
+        }
+        
+        // Text-to-speech function
+        function speak(text) {
+            if (!voiceEnabled || !('speechSynthesis' in window)) return;
+            
+            // Cancel any ongoing speech
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA';
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+            
+            // Try to find an Arabic voice
+            const voices = window.speechSynthesis.getVoices();
+            const arabicVoice = voices.find(voice => voice.lang.startsWith('ar'));
+            if (arabicVoice) {
+                utterance.voice = arabicVoice;
+            }
+            
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        // Create celebration effect
+        function createCelebration(winnerName) {
+            // Clear any existing celebration
+            clearCelebration();
+            
+            // Show winner message
+            winnerMessage.textContent = `🎉 ${winnerName} الفائز! 🎉`;
+            winnerMessage.style.display = 'block';
+            
+            // Create bubbles
+            const bubbleColors = ['#f9d71c', '#4caf50', '#2196f3', '#ff5252', '#9c27b0', '#ff9800'];
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.className = 'bubble';
+                    
+                    const size = Math.random() * 60 + 20;
+                    bubble.style.width = `${size}px`;
+                    bubble.style.height = `${size}px`;
+                    bubble.style.backgroundColor = bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+                    bubble.style.left = `${Math.random() * 100}%`;
+                    bubble.style.animationDelay = `${Math.random() * 2}s`;
+                    bubble.style.animationDuration = `${Math.random() * 3 + 7}s`;
+                    
+                    celebration.appendChild(bubble);
+                }, i * 100);
+            }
+            
+            // Create confetti
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.backgroundColor = bubbleColors[Math.floor(Math.random() * bubbleColors.length)];
+                    confetti.style.animationDelay = `${Math.random() * 2}s`;
+                    confetti.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                    
+                    celebration.appendChild(confetti);
+                }, i * 50);
+            }
+            
+            // Show celebration
+            celebration.style.display = 'block';
+            
+            // Play celebration sound
+            playCelebrationSound();
+            
+            // Hide celebration after 10 seconds
+            celebrationTimeout = setTimeout(() => {
+                clearCelebration();
+            }, 10000);
+        }
+        
+        // Clear celebration
+        function clearCelebration() {
+            celebration.style.display = 'none';
+            winnerMessage.style.display = 'none';
+            celebration.innerHTML = '';
+            
+            if (celebrationTimeout) {
+                clearTimeout(celebrationTimeout);
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Update connection status
+        function updateConnectionStatus(connected) {
+            if (connected) {
+                connectionIndicator.classList.remove('disconnected');
+                connectionIndicator.classList.add('connected');
+                connectionText.textContent = 'متصل';
+                
+                if (opponentConnected) {
+                    opponentStatus.textContent = 'الخصم متصل';
+                } else {
+                    opponentStatus.textContent = 'في انتظار الخصم...';
+                }
+            } else {
+                connectionIndicator.classList.remove('connected');
+                connectionIndicator.classList.add('disconnected');
+                connectionText.textContent = 'غير متصل';
+                opponentStatus.textContent = 'غير متصل بالخادم';
+            }
+        }
+        
+        // Initialize Firebase references
+        function initFirebase() {
+            usersRef = database.ref('users');
+            invitationsRef = database.ref('invitations');
+            gameRoomsRef = database.ref('gameRooms');
+            
+            // Check connection status
+            const connectedRef = database.ref('.info/connected');
+            connectedRef.on('value', (snap) => {
+                if (snap.val() === true) {
+                    updateConnectionStatus(true);
+                } else {
+                    updateConnectionStatus(false);
+                }
+            });
+            
+            // Listen for changes in users
+            usersRef.on('value', (snapshot) => {
+                const users = snapshot.val();
+                onlineUsers = [];
+                
+                if (users) {
+                    Object.keys(users).forEach(key => {
+                        const user = users[key];
+                        if (user.online && user.name !== currentUser) {
+                            onlineUsers.push({
+                                id: key,
+                                name: user.name,
+                                online: user.online
+                            });
+                        }
+                    });
+                }
+                
+                renderOnlineUsers();
+            });
+            
+            // Listen for invitations
+            invitationsRef.on('value', (snapshot) => {
+                const allInvitations = snapshot.val();
+                invitations = [];
+                
+                if (allInvitations) {
+                    Object.keys(allInvitations).forEach(key => {
+                        const invitation = allInvitations[key];
+                        if (invitation.to === currentUser && invitation.status === 'pending') {
+                            invitations.push({
+                                id: key,
+                                ...invitation
+                            });
+                        }
+                    });
+                }
+                
+                renderInvitations();
+            });
+        }
+        
+        // Add user to Firebase
+        function addUserToFirebase(name) {
+            const userId = Date.now().toString();
+            const userRef = usersRef.child(userId);
+            
+            userRef.set({
+                name: name,
+                online: true,
+                lastSeen: firebase.database.ServerValue.TIMESTAMP
+            });
+            
+            currentUserRef = userRef;
+            return userId;
+        }
+        
+        // Remove user from Firebase
+        function removeUserFromFirebase() {
+            if (currentUserRef) {
+                currentUserRef.remove();
+            }
+        }
+        
+        // Send invitation to Firebase
+        function sendInvitationToFirebase(from, to) {
+            const invitationId = Date.now().toString();
+            const invitationRef = invitationsRef.child(invitationId);
+            
+            invitationRef.set({
+                from: from,
+                to: to,
+                status: 'pending',
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            });
+            
+            return invitationId;
+        }
+        
+        // Update invitation status in Firebase
+        function updateInvitationStatus(invitationId, status) {
+            const invitationRef = invitationsRef.child(invitationId);
+            invitationRef.update({
+                status: status
+            });
+        }
+        
+        // Create game room
+        function createGameRoom(player1, player2) {
+            const roomId = Date.now().toString();
+            const roomRef = gameRoomsRef.child(roomId);
+            
+            roomRef.set({
+                player1: player1,
+                player2: player2,
+                status: 'waiting',
+                created: firebase.database.ServerValue.TIMESTAMP,
+                board: ['', '', '', '', '', '', '', '', ''],
+                currentPlayer: '',
+                player1Symbol: '',
+                player2Symbol: '',
+                gameActive: true,
+                firstMoveMade: false,
+                lastUpdated: firebase.database.ServerValue.TIMESTAMP
+            });
+            
+            return roomId;
+        }
+        
+        // Join game room
+        function joinGameRoom(roomId) {
+            currentGameRoomId = roomId;
+            currentGameRoomRef = gameRoomsRef.child(roomId);
+            
+            // Remove any existing listener
+            if (gameRoomListener) {
+                gameRoomListener.off();
+            }
+            
+            // Listen for room changes
+            gameRoomListener = currentGameRoomRef;
+            gameRoomListener.on('value', (snapshot) => {
+                const room = snapshot.val();
+                
+                if (room) {
+                    console.log("Room data updated:", room);
+                    
+                    // Check if this is a recent update to avoid processing old data
+                    const now = Date.now();
+                    if (room.lastUpdated && now - room.lastUpdated < 10000) {
+                        console.log("Processing recent update");
+                    }
+                    
+                    if (room.status === 'ready') {
+                        // Both players are ready, start the game
+                        startGameWithRoom(room);
+                    } else if (room.status === 'cancelled') {
+                        // Room was cancelled
+                        showNotification('تم إلغاء اللعبة', 'error');
+                        exitWaitingRoom();
+                    } else if (room.status === 'playing') {
+                        // Game is in progress, update the local game state
+                        if (gamePage.style.display === 'block') {
+                            updateGameFromRoom(room);
+                        }
+                    }
+                }
+            });
+            
+            // Mark player as ready
+            currentGameRoomRef.update({
+                status: 'ready'
+            });
+        }
+        
+        // Cancel game room
+        function cancelGameRoom() {
+            if (currentGameRoomRef) {
+                currentGameRoomRef.update({
+                    status: 'cancelled'
+                });
+                
+                // Remove the room after a delay
+                setTimeout(() => {
+                    currentGameRoomRef.remove();
+                }, 5000);
+            }
+        }
+        
+        // Update game state from room data
+        function updateGameFromRoom(room) {
+            console.log("Updating game from room data:", room);
+            
+            // Update game board
+            gameBoard = [...room.board];
+            
+            // Update UI to reflect the board state
+            cells.forEach((cell, index) => {
+                cell.textContent = gameBoard[index];
+                cell.classList.remove('x', 'o', 'active-turn');
+                if (gameBoard[index] === 'X') {
+                    cell.classList.add('x');
+                } else if (gameBoard[index] === 'O') {
+                    cell.classList.add('o');
+                }
+            });
+            
+            // Update game state variables
+            currentPlayer = room.currentPlayer;
+            player1Symbol = room.player1Symbol;
+            player2Symbol = room.player2Symbol;
+            gameActive = room.gameActive;
+            firstMoveMade = room.firstMoveMade;
+            
+            // Update UI
+            updatePlayerSymbols();
+            
+            if (!firstMoveMade) {
+                firstMoveMessage.style.display = 'block';
+                turnIndicator.style.display = 'none';
+            } else {
+                firstMoveMessage.style.display = 'none';
+                
+                // Update current turn display
+                const currentPlayerName = currentPlayer === player1Symbol ? player1Name : player2Name;
+                currentTurnElement.textContent = `دور ${currentPlayerName} (${currentPlayer})`;
+                
+                // Check if it's my turn
+                isMyTurn = (myPlayerNumber === 1 && currentPlayer === player1Symbol) || 
+                          (myPlayerNumber === 2 && currentPlayer === player2Symbol);
+                
+                // Show/hide turn indicator
+                if (isMyTurn) {
+                    turnIndicator.textContent = 'دورك الآن!';
+                    turnIndicator.style.display = 'block';
+                    
+                    // Add active-turn class to cells
+                    cells.forEach(cell => {
+                        if (gameActive && cell.textContent === '') {
+                            cell.classList.add('active-turn');
+                        }
+                    });
+                } else {
+                    turnIndicator.textContent = 'دور الخصم';
+                    turnIndicator.style.display = 'block';
+                    
+                    // Remove active-turn class from cells
+                    cells.forEach(cell => {
+                        cell.classList.remove('active-turn');
+                    });
+                }
+                
+                // Enable/disable cells based on whose turn it is
+                cells.forEach(cell => {
+                    if (gameActive && isMyTurn && cell.textContent === '') {
+                        cell.classList.remove('disabled');
+                    } else {
+                        cell.classList.add('disabled');
+                    }
+                });
+            }
+            
+            // Check if game is over
+            if (!gameActive) {
+                // Show punishment if game is over
+                checkGameResult();
+            }
+            
+            // Update opponent status
+            opponentConnected = true;
+            updateConnectionStatus(true);
+        }
+        
+        // Render online users
+        function renderOnlineUsers() {
+            friendsList.innerHTML = '';
+            
+            if (onlineUsers.length === 0) {
+                friendsList.innerHTML = '<div style="text-align: center; opacity: 0.7;">لا يوجد أصدقاء متصلين</div>';
+                return;
+            }
+            
+            onlineUsers.forEach(user => {
+                const friendItem = document.createElement('div');
+                friendItem.className = 'friend-item';
+                
+                const friendInfo = document.createElement('div');
+                friendInfo.className = 'friend-info';
+                
+                const friendAvatar = document.createElement('div');
+                friendAvatar.className = 'friend-avatar';
+                friendAvatar.textContent = '👤';
+                
+                const friendDetails = document.createElement('div');
+                
+                const friendName = document.createElement('div');
+                friendName.className = 'friend-name';
+                friendName.textContent = user.name;
+                
+                const friendStatus = document.createElement('div');
+                friendStatus.className = 'friend-status';
+                friendStatus.textContent = 'متصل';
+                
+                friendDetails.appendChild(friendName);
+                friendDetails.appendChild(friendStatus);
+                
+                friendInfo.appendChild(friendAvatar);
+                friendInfo.appendChild(friendDetails);
+                
+                const friendActions = document.createElement('div');
+                friendActions.className = 'friend-actions';
+                
+                const inviteBtn = document.createElement('button');
+                inviteBtn.className = 'invite-btn';
+                inviteBtn.textContent = 'دعوة للعب';
+                inviteBtn.addEventListener('click', () => sendInvitation(user));
+                
+                friendActions.appendChild(inviteBtn);
+                
+                friendItem.appendChild(friendInfo);
+                friendItem.appendChild(friendActions);
+                
+                friendsList.appendChild(friendItem);
+            });
+        }
+        
+        // Send invitation to a friend
+        function sendInvitation(friend) {
+            // Create a new invitation in Firebase
+            sendInvitationToFirebase(currentUser, friend.name);
+            
+            // Create a game room
+            const roomId = createGameRoom(currentUser, friend.name);
+            
+            // Show waiting room
+            showWaitingRoom();
+            
+            // Join the game room
+            joinGameRoom(roomId);
+            
+            // Update waiting message
+            waitingMessage.textContent = `تم إرسال دعوة إلى ${friend.name}، في انتظار القبول...`;
+            
+            // Show notification
+            showNotification(`تم إرسال دعوة إلى ${friend.name}`, 'success');
+        }
+        
+        // Render invitations
+        function renderInvitations() {
+            invitationList.innerHTML = '';
+            
+            if (invitations.length === 0) {
+                invitationsSection.style.display = 'none';
+                return;
+            }
+            
+            invitationsSection.style.display = 'block';
+            
+            invitations.forEach(invitation => {
+                const invitationItem = document.createElement('div');
+                invitationItem.className = 'invitation-item';
+                
+                const invitationHeader = document.createElement('div');
+                invitationHeader.className = 'invitation-header';
+                
+                const invitationMessage = document.createElement('div');
+                invitationMessage.className = 'invitation-message';
+                invitationMessage.textContent = `${invitation.from} يدعوك للعب`;
+                
+                const invitationActions = document.createElement('div');
+                invitationActions.className = 'invitation-actions';
+                
+                const acceptBtn = document.createElement('button');
+                acceptBtn.className = 'accept-btn';
+                acceptBtn.textContent = 'موافقة';
+                acceptBtn.addEventListener('click', () => acceptInvitation(invitation));
+                
+                const declineBtn = document.createElement('button');
+                declineBtn.className = 'decline-btn';
+                declineBtn.textContent = 'رفض';
+                declineBtn.addEventListener('click', () => declineInvitation(invitation));
+                
+                invitationActions.appendChild(acceptBtn);
+                invitationActions.appendChild(declineBtn);
+                
+                invitationItem.appendChild(invitationMessage);
+                invitationItem.appendChild(invitationActions);
+                
+                invitationList.appendChild(invitationItem);
+            });
+        }
+        
+        // Accept invitation
+        function acceptInvitation(invitation) {
+            // Update invitation status in Firebase
+            updateInvitationStatus(invitation.id, 'accepted');
+            
+            // Create a game room
+            const roomId = createGameRoom(invitation.to, invitation.from);
+            
+            // Show waiting room
+            showWaitingRoom();
+            
+            // Join the game room
+            joinGameRoom(roomId);
+            
+            // Update waiting message
+            waitingMessage.textContent = `تم قبول الدعوة من ${invitation.from}، في انتظار بدء اللعبة...`;
+            
+            // Show notification
+            showNotification(`تم قبول الدعوة من ${invitation.from}`, 'success');
+        }
+        
+        // Decline invitation
+        function declineInvitation(invitation) {
+            // Update invitation status in Firebase
+            updateInvitationStatus(invitation.id, 'declined');
+            
+            // Show notification
+            showNotification(`تم رفض الدعوة من ${invitation.from}`, 'error');
+            
+            // Re-render invitations
+            renderInvitations();
+        }
+        
+        // Show waiting room
+        function showWaitingRoom() {
+            loginPage.style.display = 'none';
+            waitingRoom.style.display = 'flex';
+        }
+        
+        // Exit waiting room
+        function exitWaitingRoom() {
+            waitingRoom.style.display = 'none';
+            loginPage.style.display = 'flex';
+            
+            // Cancel game room
+            cancelGameRoom();
+        }
+        
+        // Start game with room
+        function startGameWithRoom(room) {
+            // Set players
+            player1Name = room.player1;
+            player2Name = room.player2;
+            
+            // Determine which player I am
+            myPlayerNumber = (currentUser === player1Name) ? 1 : 2;
+            
+            // Set isOnlineGame flag
+            isOnlineGame = true;
+            
+            // Exit waiting room
+            waitingRoom.style.display = 'none';
+            
+            // Start game
+            startGame();
+            
+            // Update room status to playing
+            if (currentGameRoomRef) {
+                currentGameRoomRef.update({
+                    status: 'playing'
+                });
+            }
+            
+            // Show notification
+            showNotification('بدأت اللعبة!', 'success');
+            
+            // Set initial turn
+            isMyTurn = (myPlayerNumber === 1);
+            
+            // Enable/disable cells based on whose turn it is
+            cells.forEach(cell => {
+                if (isMyTurn) {
+                    cell.classList.remove('disabled');
+                } else {
+                    cell.classList.add('disabled');
+                }
+            });
+            
+            // Update opponent status
+            opponentConnected = true;
+            updateConnectionStatus(true);
+        }
+        
+        // Clear all users
+        function clearAllUsers() {
+            if (confirm('هل أنت متأكد من أنك تريد مسح جميع المستخدمين المسجلين؟')) {
+                usersRef.remove();
+                showNotification('تم مسح جميع المستخدمين', 'info');
+            }
+        }
+        
+        // Initialize login page
+        function initLoginPage() {
+            loginBtn.addEventListener('click', login);
+            clearUsersBtn.addEventListener('click', clearAllUsers);
+            cancelWaitingBtn.addEventListener('click', exitWaitingRoom);
+            
+            // Initialize Firebase
+            initFirebase();
+        }
+        
+        // Login function
+        function login() {
+            const userName = userNameInput.value.trim();
+            
+            if (!userName) {
+                showNotification('يرجى إدخال اسمك', 'error');
+                return;
+            }
+            
+            currentUser = userName;
+            
+            // Show loading indicator
+            loadingIndicator.style.display = 'flex';
+            
+            // Add user to Firebase
+            setTimeout(() => {
+                addUserToFirebase(userName);
+                
+                // Show online section
+                onlineSection.style.display = 'block';
+                
+                // Hide login form
+                document.querySelector('.login-form').style.display = 'none';
+                
+                // Hide loading indicator
+                loadingIndicator.style.display = 'none';
+                
+                // Check for invitations
+                renderInvitations();
+            }, 1000);
+        }
+        
+        // Start the game
+        function startGame() {
+            // Set player names in the game
+            player1NameDisplay.textContent = player1Name;
+            player2NameDisplay.textContent = player2Name;
+            
+            // Switch to game page
+            loginPage.style.display = 'none';
+            gamePage.style.display = 'block';
+            
+            // Initialize the game
+            initGame();
+        }
+        
+        // Initialize game
+        function initGame() {
+            cells.forEach(cell => {
+                cell.addEventListener('click', handleCellClick);
+            });
+            
+            resetButton.addEventListener('click', resetGame);
+            changeNamesButton.addEventListener('click', changePlayerNames);
+            toggleSoundBtn.addEventListener('click', toggleSound);
+            toggleVoiceBtn.addEventListener('click', toggleVoice);
+            logoutBtn.addEventListener('click', logout);
+            
+            // Load voices for speech synthesis
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.onvoiceschanged = function() {
+                    // Voices are loaded
+                };
+            }
+            
+            updatePlayerSymbols();
+            
+            // If this is an online game, disable cells until it's my turn
+            if (isOnlineGame && !isMyTurn) {
+                cells.forEach(cell => {
+                    cell.classList.add('disabled');
+                });
+            }
+        }
+        
+        // Toggle sound effects
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            toggleSoundBtn.classList.toggle('active', soundEnabled);
+            toggleSoundBtn.textContent = soundEnabled ? '🔊 صوت النقر' : '🔇 صوت النقر';
+        }
+        
+        // Toggle voice
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            toggleVoiceBtn.classList.toggle('active', voiceEnabled);
+            toggleVoiceBtn.textContent = voiceEnabled ? '🔊 صوت البوت' : '🔇 صوت البوت';
+        }
+        
+        // Logout function
+        function logout() {
+            // Clear any celebration
+            clearCelebration();
+            
+            // Reset game state
+            resetGame();
+            
+            // Remove user from Firebase
+            removeUserFromFirebase();
+            
+            // Reset user state
+            currentUser = '';
+            userNameInput.value = '';
+            isOnlineGame = false;
+            myPlayerNumber = 0;
+            
+            // Remove game room listener
+            if (gameRoomListener) {
+                gameRoomListener.off();
+                gameRoomListener = null;
+            }
+            
+            // Show login form
+            document.querySelector('.login-form').style.display = 'flex';
+            
+            // Hide online section
+            onlineSection.style.display = 'none';
+            
+            // Switch to login page
+            gamePage.style.display = 'none';
+            loginPage.style.display = 'flex';
+        }
+        
+        // Handle cell click
+        function handleCellClick(event) {
+            const cell = event.target;
+            const index = parseInt(cell.getAttribute('data-index'));
+            
+            // Check if it's my turn in online game
+            if (isOnlineGame && !isMyTurn) {
+                showNotification('ليس دورك الآن!', 'error');
+                return;
+            }
+            
+            if (gameBoard[index] !== '' || !gameActive) {
+                return;
+            }
+            
+            // First move logic
+            if (!firstMoveMade) {
+                // Randomly assign X or O to the first player
+                const symbols = ['X', 'O'];
+                const randomIndex = Math.floor(Math.random() * 2);
+                player1Symbol = symbols[randomIndex];
+                player2Symbol = symbols[1 - randomIndex];
+                
+                currentPlayer = player1Symbol;
+                firstMoveMade = true;
+                
+                // Hide the first move message
+                firstMoveMessage.style.display = 'none';
+                
+                // Update player symbols display
+                updatePlayerSymbols();
+                
+                // Update room data if online game
+                if (isOnlineGame && currentGameRoomRef) {
+                    const updateData = {
+                        player1Symbol: player1Symbol,
+                        player2Symbol: player2Symbol,
+                        firstMoveMade: true,
+                        currentPlayer: currentPlayer,
+                        lastUpdated: firebase.database.ServerValue.TIMESTAMP
+                    };
+                    
+                    console.log("Sending first move update:", updateData);
+                    currentGameRoomRef.update(updateData);
+                }
+            }
+            
+            // Update local game board
+            gameBoard[index] = currentPlayer;
+            cell.textContent = currentPlayer;
+            cell.classList.add(currentPlayer.toLowerCase());
+            
+            // Update room data if online game
+            if (isOnlineGame && currentGameRoomRef) {
+                // Create a copy of the board array
+                const boardCopy = [...gameBoard];
+                const nextPlayer = currentPlayer === player1Symbol ? player2Symbol : player1Symbol;
+                
+                // Update Firebase with the new game state
+                const updateData = {
+                    board: boardCopy,
+                    currentPlayer: nextPlayer,
+                    lastUpdated: firebase.database.ServerValue.TIMESTAMP
+                };
+                
+                console.log("Sending move update:", updateData);
+                currentGameRoomRef.update(updateData);
+                
+                // Disable cells until opponent makes a move
+                isMyTurn = false;
+                cells.forEach(c => {
+                    c.classList.add('disabled');
+                    c.classList.remove('active-turn');
+                });
+                
+                // Update turn indicator
+                turnIndicator.textContent = 'دور الخصم';
+            }
+            
+            // Play sound effect
+            playSound(currentPlayer === 'X' ? 523.25 : 659.25, 150); // C5 for X, E5 for O
+            
+            // Check game result
+            checkGameResult();
+        }
+        
+        // Update player symbols display
+        function updatePlayerSymbols() {
+            player1SymbolElement.textContent = player1Symbol || '?';
+            player2SymbolElement.textContent = player2Symbol || '?';
+            
+            if (player1Symbol) {
+                player1SymbolElement.classList.add(player1Symbol.toLowerCase());
+            }
+            if (player2Symbol) {
+                player2SymbolElement.classList.add(player2Symbol.toLowerCase());
+            }
+        }
+        
+        // Check game result
+        function checkGameResult() {
+            let roundWon = false;
+            let winningCombination = [];
+            
+            for (let i = 0; i < winningCombinations.length; i++) {
+                const [a, b, c] = winningCombinations[i];
+                if (gameBoard[a] && gameBoard[a] === gameBoard[b] && gameBoard[a] === gameBoard[c]) {
+                    roundWon = true;
+                    winningCombination = [a, b, c];
+                    break;
+                }
+            }
+            
+            if (roundWon) {
+                const winner = currentPlayer;
+                const winnerName = winner === player1Symbol ? player1Name : player2Name;
+                const loser = winner === player1Symbol ? player2Symbol : player1Name;
+                
+                // Update room data if online game
+                if (isOnlineGame && currentGameRoomRef) {
+                    currentGameRoomRef.update({
+                        gameActive: false,
+                        lastUpdated: firebase.database.ServerValue.TIMESTAMP
+                    });
+                }
+                
+                // Create celebration for winner
+                createCelebration(winnerName);
+                
+                // Show punishment after a delay
+                setTimeout(() => {
+                    announceResult(loser);
+                }, 2000);
+                
+                gameActive = false;
+                return;
+            }
+            
+            if (!gameBoard.includes('')) {
+                // Draw - randomly choose a loser
+                const loser = Math.random() < 0.5 ? player1Symbol : player2Symbol;
+                
+                // Update room data if online game
+                if (isOnlineGame && currentGameRoomRef) {
+                    currentGameRoomRef.update({
+                        gameActive: false,
+                        lastUpdated: firebase.database.ServerValue.TIMESTAMP
+                    });
+                }
+                
+                announceResult(loser);
+                gameActive = false;
+                return;
+            }
+            
+            // Switch player
+            currentPlayer = currentPlayer === player1Symbol ? player2Symbol : player1Symbol;
+            const currentPlayerName = currentPlayer === player1Symbol ? player1Name : player2Name;
+            currentTurnElement.textContent = `دور ${currentPlayerName} (${currentPlayer})`;
+        }
+        
+        // Announce result and show punishment
+        function announceResult(loserSymbol) {
+            const loserName = loserSymbol === player1Symbol ? player1Name : player2Name;
+            const randomPunishment = punishments[Math.floor(Math.random() * punishments.length)];
+            
+            punishmentText.textContent = randomPunishment;
+            loserNameElement.textContent = loserName;
+            punishmentSection.style.display = 'block';
+            
+            currentTurnElement.textContent = `انتهت اللعبة! الخاسر هو ${loserName}`;
+            
+            // Hide turn indicator
+            turnIndicator.style.display = 'none';
+            
+            // Play game end sound
+            playSound(330, 500); // E4 for game end
+            
+            // Speak the punishment
+            if (voiceEnabled) {
+                const fullAnnouncement = `انتهت اللعبة! الخاسر هو ${loserName}. العقوبة: ${randomPunishment}`;
+                speak(fullAnnouncement);
+            }
+        }
+        
+        // Reset game
+        function resetGame() {
+            currentPlayer = '';
+            player1Symbol = '';
+            player2Symbol = '';
+            gameBoard = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            firstMoveMade = false;
+            
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('x', 'o', 'disabled', 'active-turn');
+            });
+            
+            player1SymbolElement.textContent = '?';
+            player2SymbolElement.textContent = '?';
+            player1SymbolElement.classList.remove('x', 'o');
+            player2SymbolElement.classList.remove('x', 'o');
+            
+            currentTurnElement.textContent = 'انقر على أي مربع لبدء اللعبة';
+            punishmentSection.style.display = 'none';
+            firstMoveMessage.style.display = 'block';
+            turnIndicator.style.display = 'none';
+            
+            // Clear any celebration
+            clearCelebration();
+            
+            // Cancel any ongoing speech
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            
+            // Update room data if online game
+            if (isOnlineGame && currentGameRoomRef) {
+                const updateData = {
+                    board: ['', '', '', '', '', '', '', '', ''],
+                    currentPlayer: '',
+                    player1Symbol: '',
+                    player2Symbol: '',
+                    gameActive: true,
+                    firstMoveMade: false,
+                    lastUpdated: firebase.database.ServerValue.TIMESTAMP
+                };
+                
+                console.log("Sending reset update:", updateData);
+                currentGameRoomRef.update(updateData);
+                
+                // Set initial turn
+                isMyTurn = (myPlayerNumber === 1);
+                
+                // Enable/disable cells based on whose turn it is
+                cells.forEach(cell => {
+                    if (isMyTurn) {
+                        cell.classList.remove('disabled');
+                    } else {
+                        cell.classList.add('disabled');
+                    }
+                });
+            }
+        }
+        
+        // Change player names
+        function changePlayerNames() {
+            const newPlayer1Name = prompt('أدخل اسم اللاعب 1:', player1Name);
+            if (newPlayer1Name !== null && newPlayer1Name.trim() !== '') {
+                player1Name = newPlayer1Name.trim();
+                player1NameDisplay.textContent = player1Name;
+            }
+            
+            const newPlayer2Name = prompt('أدخل اسم اللاعب 2:', player2Name);
+            if (newPlayer2Name !== null && newPlayer2Name.trim() !== '') {
+                player2Name = newPlayer2Name.trim();
+                player2NameDisplay.textContent = player2Name;
+            }
+            
+            // Update display if game is in progress
+            if (firstMoveMade) {
+                const currentPlayerName = currentPlayer === player1Symbol ? player1Name : player2Name;
+                currentTurnElement.textContent = `دور ${currentPlayerName} (${currentPlayer})`;
+            }
+            
+            // Update room data if online game
+            if (isOnlineGame && currentGameRoomRef) {
+                currentGameRoomRef.update({
+                    player1: player1Name,
+                    player2: player2Name,
+                    lastUpdated: firebase.database.ServerValue.TIMESTAMP
+                });
+            }
+        }
+        
+        // Start the login page when DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initLoginPage();
+        });
+    </script>
+</body>
+</html>
